@@ -20,6 +20,7 @@ const t_ui = useTranslations(lang as any);
   <!-- Marquee ---------------------------------------------------------------------- -->
   <div aria-hidden="true" class="w-full h-full overflow-hidden absolute top-0 left-0 z-0">
     <div
+      data-marquee
       class="min-w-full pointer-events-none h-full flex gap-20 items-center absolute motion-safe:animate-marquee top-0 left-0 md:text-9xl text-6xl text-white/20 font-extrabold whitespace-nowrap z-0"
     >
       <span>{title.toUpperCase()}</span>
@@ -29,6 +30,7 @@ const t_ui = useTranslations(lang as any);
       <span>{title.toUpperCase()}</span>
     </div>
     <div
+      data-marquee
       class="min-w-full pointer-events-none h-full ml-20 flex gap-20 items-center absolute motion-safe:animate-marquee2 motion-reduce:hidden top-0 left-0 md:text-9xl text-6xl text-white/20 font-extrabold whitespace-nowrap z-0"
     >
       <span>{title.toUpperCase()}</span>
@@ -64,7 +66,7 @@ const t_ui = useTranslations(lang as any);
 </div>
 
 <script>
-  import { filteredJobs, jobsIndex } from "../../store";
+  import { filteredJobs, jobsIndex, jobsPaused } from "../../store";
 
   const banner = document.getElementById("j-banner");
   const bannerLink = document.getElementById("j-baner-link");
@@ -82,5 +84,15 @@ const t_ui = useTranslations(lang as any);
 
   jobsIndex.subscribe((index: any) => {
     updateData(filteredJobs.get()[index]);
+  });
+
+  const marquees = document.querySelectorAll<HTMLElement>(
+    "#j-banner [data-marquee]"
+  );
+
+  jobsPaused.subscribe((paused) => {
+    marquees.forEach((marquee) => {
+      marquee.style.animationPlayState = paused ? "paused" : "running";
+    });
   });
 </script>

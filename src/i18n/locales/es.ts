@@ -1,4 +1,6 @@
 export const es = {
+  "ui.pause": "Pausar movimiento",
+  "ui.play": "Reanudar movimiento",
   "meta.description": "Soy Alejandro, un desarrollador web fullstack",
   "nav.about": "Sobre mí",
   "nav.label": "Secciones",

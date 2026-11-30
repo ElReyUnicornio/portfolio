@@ -13,6 +13,10 @@ export const jobsIndex = atom(0);
 export const projectsTimer = atom(0);
 export const jobsTimer = atom(0);
 
+// Pausa elegida con el botón: detiene el carrusel y la marquesina de la sección
+export const projectsPaused = atom(false);
+export const jobsPaused = atom(false);
+
 interface filterOptions {
   category?: string;
   technologies?: string[];

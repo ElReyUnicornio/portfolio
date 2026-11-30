@@ -1,4 +1,6 @@
 export const en = {
+  "ui.pause": "Pause motion",
+  "ui.play": "Resume motion",
   "meta.description": "I'm Alejandro, a fullstack web developer",
   "nav.about": "About me",
   "nav.label": "Sections",

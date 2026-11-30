@@ -21,6 +21,7 @@ const t_ui = useTranslations(lang as any);
   <!-- Marquee ---------------------------------------------------------------------- -->
   <div aria-hidden="true" class="w-full h-full overflow-hidden absolute top-0 left-0 z-0">
     <div
+      data-marquee
       class="min-w-full pointer-events-none h-full flex gap-20 items-center absolute motion-safe:animate-marquee top-0 left-0 text-6xl md:text-9xl text-white/20 font-extrabold whitespace-nowrap z-0"
     >
       <span>{title.toUpperCase()}</span>
@@ -30,6 +31,7 @@ const t_ui = useTranslations(lang as any);
       <span>{title.toUpperCase()}</span>
     </div>
     <div
+      data-marquee
       class="min-w-full pointer-events-none h-full ml-20 flex gap-20 items-center absolute motion-safe:animate-marquee2 motion-reduce:hidden top-0 left-0 text-6xl md:text-9xl text-white/20 font-extrabold whitespace-nowrap z-0"
     >
       <span>{title.toUpperCase()}</span>
@@ -65,7 +67,7 @@ const t_ui = useTranslations(lang as any);
 </div>
 
 <script>
-  import { filteredProjects, projectsIndex } from "../../store";
+  import { filteredProjects, projectsIndex, projectsPaused } from "../../store";
 
   const banner = document.getElementById("p-banner");
   const bannerLink = document.getElementById("p-baner-link");
@@ -83,5 +85,15 @@ const t_ui = useTranslations(lang as any);
 
   projectsIndex.subscribe((index: any) => {
     updateData(filteredProjects.get()[index]);
+  });
+
+  const marquees = document.querySelectorAll<HTMLElement>(
+    "#p-banner [data-marquee]"
+  );
+
+  projectsPaused.subscribe((paused) => {
+    marquees.forEach((marquee) => {
+      marquee.style.animationPlayState = paused ? "paused" : "running";
+    });
   });
 </script>

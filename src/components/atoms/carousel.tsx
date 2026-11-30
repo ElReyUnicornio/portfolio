@@ -5,6 +5,8 @@ import {
   jobsIndex,
   projectsTimer,
   jobsTimer,
+  projectsPaused,
+  jobsPaused,
   filteredJobs,
   cooldown,
   next,
@@ -39,30 +41,30 @@ export default function Carousel({ section, srcSets, sizes }: Props) {
   };
 
   useEffect(() => {
-    if (!carouselRef.current || (section != "projects" && section != "jobs"))
-      return;
+    const element = carouselRef.current;
+    if (!element || (section != "projects" && section != "jobs")) return;
     if (prefersReducedMotion()) return;
 
-    const updateTimer = () => {
-      if (section === "projects") {
-        projectsTimer.set(projectsTimer.get() + 1);
-      }
-      if (section === "jobs") {
-        jobsTimer.set(jobsTimer.get() + 1);
-      }
-    };
+    const timerStore = section === "projects" ? projectsTimer : jobsTimer;
+    const pausedStore = section === "projects" ? projectsPaused : jobsPaused;
 
-    let interval = setInterval(updateTimer, 1000);
+    // El cursor encima y el botón de pausa son independientes: al retirar el
+    // cursor no se reanuda un carrusel pausado con el botón
+    let hovered = false;
+    const handleEnter = () => (hovered = true);
+    const handleLeave = () => (hovered = false);
+    element.addEventListener("mouseenter", handleEnter);
+    element.addEventListener("mouseleave", handleLeave);
 
-    carouselRef.current.addEventListener("mouseenter", () => {
+    const interval = setInterval(() => {
+      if (!hovered && !pausedStore.get()) timerStore.set(timerStore.get() + 1);
+    }, 1000);
+
+    return () => {
       clearInterval(interval);
-    });
-
-    carouselRef.current.addEventListener("mouseleave", () => {
-      interval = setInterval(updateTimer, 1000);
-    });
-
-    return () => clearInterval(interval);
+      element.removeEventListener("mouseenter", handleEnter);
+      element.removeEventListener("mouseleave", handleLeave);
+    };
   }, []);
 
   useEffect(() => {
