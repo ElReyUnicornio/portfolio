@@ -6,19 +6,46 @@ import Filter from "./atoms/filter";
 import TopSection from "./atoms/top-section.astro";
 import BottomSection from "./atoms/bottom-section.astro";
 import { useTranslations } from "../i18n/utils";
+import { getImage } from "astro:assets";
+import { projects } from "../projects";
 
 const lang = Astro.currentLocale || 'es';
 const t = useTranslations(lang as any);
+
+// El carrusel es una isla de cliente: las variantes se generan aquí, al compilar
+const srcSets = Object.fromEntries(
+  await Promise.all(
+    projects.map(async ({ image }) => {
+      const widths = [480, 800].filter((width) => width < image.width);
+      const resized = await getImage({
+        src: image,
+        widths,
+        format: "webp",
+        quality: 75,
+      });
+      return [
+        image.src,
+        `${resized.srcSet.attribute}, ${image.src} ${image.width}w`,
+      ];
+    })
+  )
+);
 ---
 
 <section
   id="Proyectos"
-  class="relative z-0 w-full h-dvh flex flex-col justify-end items-center overflow-hidden snap-center bg-[#2C1F3D]"
+  class="relative z-0 w-full h-dvh flex flex-col justify-end items-center overflow-hidden snap-center bg-[#2C1F3D] [content-visibility:auto] [contain-intrinsic-size:auto_none_auto_100dvh]"
 >
+  <h2 class="sr-only">{t("nav.projects")}</h2>
   <div class="flex flex-col md:flex-row-reverse grow md:h-container w-full relative z-0">
     <TopSection />
     <div class="h-full w-full md:w-[calc(100vw-((100vh-9rem)*0.63))] relative">
-      <Carousel lang={lang} section="projects" client:visible />
+      <Carousel
+        section="projects"
+        srcSets={srcSets}
+        sizes="(min-width: 768px) 70vw, 140vw"
+        client:visible
+      />
       <div class="absolute top-0 left-0 w-full h-full z-10 bg-black/30"></div>
     </div>
     <BottomSection />

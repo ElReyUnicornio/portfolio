@@ -1,4 +1,5 @@
-export default function DevIcon(props: React.SVGProps<SVGSVGElement>) {
+import type { SVGProps } from "preact/compat";
+export default function DevIcon(props: SVGProps<SVGSVGElement>) {
     return(
         <svg {...props} width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path 

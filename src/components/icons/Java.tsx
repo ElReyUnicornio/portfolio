@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { SVGProps } from "preact/compat";
 import Tooltip from "../atoms/tooltip";
 
 const Java = (props: SVGProps<SVGSVGElement>) => {

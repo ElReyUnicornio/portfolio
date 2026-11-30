@@ -10,6 +10,6 @@ export const technologies: string[] = [
   "firebase",
   "threejs",
   "fabric",
-  "java "
+  "java"
 ];
-export const languages: string[] = ["javascript", "php", "java "];
+export const languages: string[] = ["javascript", "php", "java"];

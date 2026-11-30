@@ -1,6 +1,3 @@
-// Supports weights 100-900
-import "@fontsource-variable/work-sans";
-
 interface AvatarProps {
   url?: string;
   name?: string;
@@ -23,9 +20,9 @@ export default function Avatar(props: AvatarProps) {
           {props.name}
         </h1>
         <div className="bg-gradient-to-tr from-gradient-vex-purple to-gradient-vex-green p-px md:p-[2px] rounded-md">
-          <h2 className="text-white/75 text-xs lg:text-base w-full text-center py-1 rounded-md bg-card-bg">
+          <p className="text-white/75 text-xs lg:text-base w-full text-center py-1 rounded-md bg-card-bg">
             {props.title}
-          </h2>
+          </p>
         </div>
       </div>
     </div>

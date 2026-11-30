@@ -1,7 +1,7 @@
 import Bookmark from "./bookmark";
-import { useStore } from "@nanostores/react";
+import { useStore } from "@nanostores/preact";
 import { jobsIndex, filteredJobs } from "../../store";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "preact/compat";
 
 export default function JobBookmark({ lang = "es" }: { lang?: string }) {
   const index = useStore(jobsIndex);

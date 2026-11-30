@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "preact/compat";
 import { categories, technologies, languages } from "../../constants";
 import { filter } from "../../store";
 import { useTranslations } from "../../i18n/utils";
@@ -9,24 +9,59 @@ interface FilterProps {
 }
 
 export default function Filter({ section, lang = "es" }: FilterProps) {
-  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [noResults, setNoResults] = useState(false);
   const t = useTranslations(lang as any);
+  const titleId = `filter-title-${section}`;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  // closedby="any" cierra al pulsar fuera; esto cubre los navegadores sin soporte
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
+
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+    let pressedOutside = false;
+    const handleDown = (e: PointerEvent) => (pressedOutside = isOutside(e));
+    const handleUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) dialog.close();
+    };
+
+    dialog.addEventListener("pointerdown", handleDown);
+    dialog.addEventListener("pointerup", handleUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", handleDown);
+      dialog.removeEventListener("pointerup", handleUp);
+    };
+  }, []);
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const obj = {
+    const applied = filter(section, {
       category: data.get("category") as string,
       technologies: data.getAll("technologies") as string[],
       languages: data.get("language") as string,
-    };
-    filter(section, obj);
+    });
+    setNoResults(!applied);
+    if (applied) dialogRef.current?.close();
   };
+
   return (
     <div>
       <button
+        type="button"
+        aria-label={t("filter.title")}
+        aria-haspopup="dialog"
         className="p-2 border-border border-4 bg-bg rounded-full absolute md:top-8 md:right-28 top-6 right-[7%]"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => dialogRef.current?.showModal()}
       >
         <svg
           className="w-6 h-6 text-white/75"
@@ -41,64 +76,69 @@ export default function Filter({ section, lang = "es" }: FilterProps) {
         </svg>
       </button>
       <dialog
-        className="absolute top-0 left-0 z-50 text-white w-full h-full flex items-center justify-center bg-transparent"
-        style={{ display: open ? "flex" : "none" }}
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        {...{ closedby: "any" }}
+        onClose={() => setNoResults(false)}
+        className="filter-dialog m-auto w-10/12 max-w-xl rounded-lg bg-gradient-to-br from-gradient-vex-green to-gradient-vex-purple p-1 text-white backdrop:bg-black/50"
       >
-        <div
-          className="bg-black/50 absolute top-0 left-0 w-full h-full z-0"
-          onClick={() => setOpen(false)}
-        />
-        <div className="bg-gradient-to-br from-gradient-vex-green to-gradient-vex-purple rounded-lg p-1 max-w-xl w-10/12 relative z-10">
-          <form
-            className="flex flex-col items-center bg-bg rounded-md py-2 px-4 w-full"
-            onSubmit={handleSubmit}
-          >
-            <div className="flex justify-between w-full mb-8">
-              <h2 className="font-bold">{t("filter.title")}</h2>
-              <button onClick={() => setOpen(false)}>
-                <svg
-                  className="w-6 h-6 text-white/75"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18 17.94 6M18 18 6.06 6"
-                  ></path>
-                </svg>
-              </button>
-            </div>
-            <div className="w-full mb-4 flex justify-between items-center gap-20">
-              <label htmlFor="category" className="font-medium">
-                {t("filter.category")}
-              </label>
-              <select
-                name="category"
-                id="category"
-                className="w-full rounded-md border-border border-2 p-1 bg-bg"
+        <form
+          className="flex flex-col items-center bg-bg rounded-md py-2 px-4 w-full"
+          onSubmit={handleSubmit}
+        >
+          <div className="flex justify-between w-full mb-8">
+            <h1 id={titleId} className="font-bold">
+              {t("filter.title")}
+            </h1>
+            <button
+              type="button"
+              aria-label={t("filter.close")}
+              onClick={() => dialogRef.current?.close()}
+            >
+              <svg
+                className="w-6 h-6 text-white/75"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                fill="none"
+                viewBox="0 0 24 24"
               >
-                <option value="">{t("filter.all")}</option>
-                {categories.map((cat) => (
-                  <option key={cat + "_" + section} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <p className="font-medium w-full mb-2">{t("filter.technologies")}</p>
+                <path
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18 17.94 6M18 18 6.06 6"
+                ></path>
+              </svg>
+            </button>
+          </div>
+          <div className="w-full mb-4 flex justify-between items-center gap-20">
+            <label htmlFor={`category-${section}`} className="font-medium">
+              {t("filter.category")}
+            </label>
+            <select
+              name="category"
+              id={`category-${section}`}
+              {...{ autofocus: true }}
+              className="w-full rounded-md border-border border-2 p-1 bg-bg"
+            >
+              <option value="">{t("filter.all")}</option>
+              {categories.map((cat) => (
+                <option key={cat + "_" + section} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+          <fieldset className="w-full">
+            <legend className="font-medium w-full mb-2">
+              {t("filter.technologies")}
+            </legend>
             <div className="flex flex-wrap gap-4 md:gap-8 mb-4">
               {technologies.map((tech) => (
-                <div
-                  className="flex items-center"
-                  key={tech + "_" + section}
-                >
+                <div className="flex items-center" key={tech + "_" + section}>
                   <input
                     type="checkbox"
                     name="technologies"
@@ -110,31 +150,34 @@ export default function Filter({ section, lang = "es" }: FilterProps) {
                 </div>
               ))}
             </div>
-            <div className="w-full mb-2 flex justify-between items-center gap-20">
-              <label htmlFor="language" className="font-medium">
-                {t("filter.language")}
-              </label>
-              <select
-                name="language"
-                id="language"
-                className="w-full rounded-md border-border border-2 p-1 bg-bg"
-              >
-                <option value="">{t("filter.all")}</option>
-                {languages.map((l) => (
-                  <option key={l + "_" + section} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button
-              className="bg-white text-black p-2 rounded-md w-full mt-8 mb-1 font-bold"
-              type="submit"
+          </fieldset>
+          <div className="w-full mb-2 flex justify-between items-center gap-20">
+            <label htmlFor={`language-${section}`} className="font-medium">
+              {t("filter.language")}
+            </label>
+            <select
+              name="language"
+              id={`language-${section}`}
+              className="w-full rounded-md border-border border-2 p-1 bg-bg"
             >
-              {t("filter.button")}
-            </button>
-          </form>
-        </div>
+              <option value="">{t("filter.all")}</option>
+              {languages.map((l) => (
+                <option key={l + "_" + section} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p role="status" className="w-full text-center font-medium mt-4">
+            {noResults ? t("filter.empty") : ""}
+          </p>
+          <button
+            className="bg-white text-black p-2 rounded-md w-full mt-4 mb-1 font-bold"
+            type="submit"
+          >
+            {t("filter.button")}
+          </button>
+        </form>
       </dialog>
     </div>
   );

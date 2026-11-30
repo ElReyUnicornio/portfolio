@@ -1,40 +1,46 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "preact/compat";
 import Tooltip from "./tooltip";
+import { useTranslations } from "../../i18n/utils";
 
-export default function ContactMail() {
-  const tooltipRef = useRef<HTMLDivElement>(null);
-  const [tooltipHidden, setTooltipHidden] = useState(true);
+const email = "alejandro.asc415@gmail.com";
+
+export default function ContactMail({ lang = "es" }: { lang?: string }) {
+  const t = useTranslations(lang as any);
+  const [status, setStatus] = useState<"copied" | "failed" | null>(null);
 
   //tooltip controls
   useEffect(() => {
-    if (tooltipHidden) return;
+    if (!status) return;
 
-    const timer = setTimeout(() => {
-      setTooltipHidden(true);
-    }, 1000);
+    const timer = setTimeout(() => setStatus(null), 2000);
 
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [tooltipHidden]);
+    return () => clearTimeout(timer);
+  }, [status]);
 
-  function copyToClipboard() {
-    const email = "alejandro.asc415@gmail.com";
-    navigator.clipboard.writeText(email);
-    setTooltipHidden(false);
+  async function copyToClipboard() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
   }
 
   return (
     <div className="relative">
-      <p
-        className="text-xs md:text-sm text-white font-medium md:font-bold py-0 md:py-1 rounded-full cursor-pointer"
+      <button
+        type="button"
+        className="block min-h-6 text-xs md:text-sm text-white font-medium md:font-bold py-0 md:py-1 rounded-full cursor-pointer"
         onClick={copyToClipboard}
       >
-        alejandro.asc415@gmail.com
-      </p>
-      <Tooltip ref={tooltipRef} hidden={tooltipHidden} showOnHover={false}>
-        ¡Copiado!
-      </Tooltip>
+        {email}
+      </button>
+      {/* La región existe siempre para que el mensaje se anuncie */}
+      <div role="status">
+        <Tooltip hidden={!status} showOnHover={false}>
+          {status === "failed" ? t("ui.copyFailed") : t("ui.copied")}
+        </Tooltip>
+      </div>
     </div>
   );
 }

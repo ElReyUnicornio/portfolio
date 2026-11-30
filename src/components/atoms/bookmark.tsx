@@ -1,4 +1,5 @@
-interface BookmarkProps extends React.SVGProps<SVGSVGElement> {
+import type { SVGProps } from "preact/compat";
+interface BookmarkProps extends SVGProps<SVGSVGElement> {
   from: string;
   to: string;
   id: string;

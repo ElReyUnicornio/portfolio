@@ -12,7 +12,7 @@ export default function CrownBookmark({ lang = "es" }: { lang?: string }) {
         target="_blank"
         className="hover:scale-125 hover:bg-glow transition-transform duration-100"
       >
-        <img src={crown.src} alt="corona" className="w-6 md:w-16" />
+        <img src={crown.src} alt="Instagram" className="w-6 md:w-16" />
       </a>
       <XpBar value={2.5} max={3} legend={t("hero.exp")} />
       <Bookmark

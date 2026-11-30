@@ -21,20 +21,20 @@ const lang = Astro.currentLocale || 'es';
       >
         <CategoryIcon client:visible />
       </div>
-      <h1
+      <p
         id="project-category"
         class="font-extrabold text-7xl bg-clip-text text-transparent animate-slide-down"
       >
         ----------------------
-      </h1>
+      </p>
     </div>
     <div class="overflow-hidden mb-4">
-      <h2
+      <h3
         id="project-title"
         class="text-3xl font-extrabold text-white animate-slide-down"
       >
         ------------------
-      </h2>
+      </h3>
     </div>
     <div class="overflow-hidden">
       <p
@@ -46,7 +46,7 @@ const lang = Astro.currentLocale || 'es';
     </div>
   </div>
   <div class="flex grow items-end w-7/12 pb-12">
-    <CarouselController forSection="projects" client:visible />
+    <CarouselController forSection="projects" lang={lang} client:visible />
   </div>
 </div>
 

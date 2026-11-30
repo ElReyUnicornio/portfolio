@@ -1,4 +1,4 @@
-import { useStore } from "@nanostores/react";
+import { useStore } from "@nanostores/preact";
 import {
   filteredProjects,
   projectsIndex,
@@ -9,20 +9,39 @@ import {
   cooldown,
   next,
 } from "../../store";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "preact/compat";
 import type { Job } from "../../jobs";
+import { prefersReducedMotion } from "../../motion";
 
-export default function Carousel({ section, lang = "es" }: { section: string, lang?: string }) {
+interface Props {
+  section: string;
+  // Variantes de cada imagen, indexadas por su src original
+  srcSets?: Record<string, string>;
+  sizes?: string;
+}
+
+export default function Carousel({ section, srcSets, sizes }: Props) {
   const items = useStore(
     section === "projects" ? filteredProjects : filteredJobs
   );
   const index = useStore(section === "projects" ? projectsIndex : jobsIndex);
   const timer = useStore(section === "projects" ? projectsTimer : jobsTimer);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => setHydrated(true), []);
+
+  // La isla se hidrata al ser visible: hasta entonces todas las imágenes son
+  // lazy; después se adelantan la actual y sus vecinas para que no haya huecos.
+  const isNear = (i: number) => {
+    const distance = Math.abs(i - index);
+    return Math.min(distance, items.length - distance) <= 1;
+  };
 
   useEffect(() => {
     if (!carouselRef.current || (section != "projects" && section != "jobs"))
       return;
+    if (prefersReducedMotion()) return;
 
     const updateTimer = () => {
       if (section === "projects") {
@@ -59,17 +78,22 @@ export default function Carousel({ section, lang = "es" }: { section: string, la
     <div className="w-full h-full overflow-hidden">
       <div
         ref={carouselRef}
-        className="w-full h-full transition-transform duration-1000"
+        className="w-full h-full transition-transform duration-1000 motion-reduce:transition-none"
       >
         {items.map((item, i) => (
           <img
             key={item.name + "_carousel_image_" + i}
+            // sizes y srcSet van antes que src para no descargar dos veces
+            sizes={srcSets ? sizes : undefined}
+            srcSet={srcSets?.[item.image.src]}
             src={
               section === "jobs-bg"
                 ? (item as Job).background.src
                 : item.image.src
             }
-            alt={item.name}
+            alt={section === "jobs-bg" ? "" : item.name}
+            loading={hydrated && isNear(i) ? "eager" : "lazy"}
+            decoding="async"
             className={`w-full h-full absolute top-0 left-0 object-cover${
               section == "jobs-bg" ? " blur-sm" : ""
             }`}

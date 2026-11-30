@@ -12,7 +12,7 @@ const t = useTranslations(lang as any);
 
 <section
   id="Hobbies"
-  class="relative z-0 w-full h-dvh flex flex-col justify-center items-center snap-center overflow-hidden bg-[#2C1F3D]"
+  class="relative z-0 w-full h-dvh flex flex-col justify-center items-center snap-center overflow-hidden bg-[#2C1F3D] [content-visibility:auto] [contain-intrinsic-size:auto_none_auto_100dvh]"
 >
   <div class="w-full grow relative px-[7%] flex gap-4 flex-col md:flex-row">
     <div
@@ -28,7 +28,9 @@ const t = useTranslations(lang as any);
           class="w-full h-full scale-105 blur-sm object-cover"
           src={bg}
           alt=""
-          widths={[720, 480, 1280, 720]}
+          widths={[480, 800, 1280]}
+          sizes="100vw"
+          quality={60}
         />
       </div>
       <div
@@ -42,16 +44,18 @@ const t = useTranslations(lang as any);
         <Image
           class="absolute bottom-0 right-0 z-10 md:h-auto md:w-auto w-1/2"
           src={corner}
-          alt="corner"
+          alt=""
         />
       </div>
       <div data-depth="0.2" class="absolute z-30 w-full h-full">
         <div class="absolute z-30 bottom-0 right-1/2 translate-x-1/2 md:translate-x-0 md:right-36 w-4/6 md:w-1/2 md:h-5/6 scale-110">
           <Image
             src={avatar}
-            alt="avatar"
+            alt=""
             class="w-full h-full object-contain"
-            widths={[370, 370, 600, 600]}
+            widths={[370, 600, 800]}
+            sizes="(min-width: 768px) 50vw, 70vw"
+            quality={70}
           />
         </div>
       </div>
@@ -84,15 +88,31 @@ const t = useTranslations(lang as any);
 </section>
 
 <script>
-  import Parallax from "parallax-js";
+  import { prefersReducedMotion } from "../motion";
+
   const scene = document.getElementById("parallax");
 
-  function initializeParallax() {
-    if (!scene) return;
-    const parallaxInstance = new Parallax(scene, {
-      relativeInput: true,
-    });
-  }
+  if (scene && !prefersReducedMotion()) {
+    // parallax-js se descarga al acercarse a la sección y su bucle de
+    // animación se detiene mientras no está en pantalla.
+    let instance: Promise<{ enable(): void; disable(): void }> | undefined;
 
-  initializeParallax();
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!instance) {
+            instance = import("parallax-js").then(
+              ({ default: Parallax }) =>
+                new Parallax(scene, { relativeInput: true })
+            );
+          } else {
+            instance.then((parallax) => parallax.enable());
+          }
+        } else {
+          instance?.then((parallax) => parallax.disable());
+        }
+      },
+      { rootMargin: "200px" }
+    ).observe(scene);
+  }
 </script>

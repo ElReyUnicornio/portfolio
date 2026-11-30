@@ -1,7 +1,9 @@
 ---
 import "@fontsource-variable/work-sans";
+import workSansLatin from "@fontsource-variable/work-sans/files/work-sans-latin-wght-normal.woff2?url";
 import Header from "../components/Header.astro";
 import Analytics from "@vercel/analytics/astro";
+import { useTranslations } from "../i18n/utils";
 
 interface Props {
   title: string;
@@ -9,17 +11,40 @@ interface Props {
 }
 
 const { title, lang } = Astro.props;
+const t = useTranslations(lang as any);
+const description = t("meta.description");
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.url.pathname);
+const image = absolute("/og.jpg");
 ---
 
 <!doctype html>
-<html lang={lang} class="scroll-smooth snap-y snap-mandatory">
+<html lang={lang} class="motion-safe:scroll-smooth snap-y snap-mandatory">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="description"
-      content="Soy Alejandro, un desarrollador web fullstack"
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={absolute("/")} />
+    <link rel="alternate" hreflang="en" href={absolute("/en/")} />
+    <link rel="alternate" hreflang="x-default" href={absolute("/")} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "en" ? "en_US" : "es_MX"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href={workSansLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
@@ -32,3 +57,21 @@ const { title, lang } = Astro.props;
     <Analytics />
   </body>
 </html>
+
+<style is:global>
+  /* La clase se vuelve a añadir desde los scripts al cambiar de elemento */
+  @media (prefers-reduced-motion: reduce) {
+    html .animate-slide-down {
+      animation: none;
+    }
+  }
+
+  /* Evita que la página se desplace detrás de un diálogo modal */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+</style>

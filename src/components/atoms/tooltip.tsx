@@ -1,10 +1,11 @@
-import { forwardRef } from "react";
+import type { ComponentChildren } from "preact";
+import { forwardRef } from "preact/compat";
 import frame from "../../assets/tooltip-frame.svg";
 import tail from "../../assets/tooltip-tail.svg";
 
 interface TooltipProps {
   hidden?: boolean;
-  children: React.ReactNode;
+  children: ComponentChildren;
   showOnHover?: boolean;
 }
 

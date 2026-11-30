@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "preact/compat";
+import { prefersReducedMotion } from "../../motion";
 import Avatar from "../atoms-card/avatar";
 
-import pp from "../../assets/pp.jpeg";
+import pp from "../../assets/pp.webp";
 import tecnologies from "../../assets/tecnologies.svg";
 import linkedin from "../../assets/linkedin.svg";
 import Github from "../icons/github";
@@ -20,6 +21,8 @@ export default function PresentationCard({ lang = "es" }: { lang?: string }) {
 
   //gyroscope controls
   useEffect(() => {
+    if (prefersReducedMotion()) return;
+
     const handleOrientation = (event: DeviceOrientationEvent) => {
       if (!event.beta || !event.gamma) return;
       window;
@@ -63,6 +66,8 @@ export default function PresentationCard({ lang = "es" }: { lang?: string }) {
   }, []);
 
   function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
+    if (prefersReducedMotion()) return;
+
     const { left, top, width, height } =
       e.currentTarget.getBoundingClientRect();
     const halfWidth = width / 2;
@@ -112,6 +117,9 @@ export default function PresentationCard({ lang = "es" }: { lang?: string }) {
           {/* CardBG ------------------------------------------------------------------------------ */}
           <img
             src={cardBG.src}
+            alt=""
+            // Imagen LCP. React 18 solo reconoce el atributo en minúsculas.
+            {...{ fetchpriority: "high" }}
             className="object-cover absolute -top-[12%] -right-[7%] lg:-top-14 lg:-right-14 h-full scale-[1.8] z-0"
           />
 
@@ -145,7 +153,7 @@ export default function PresentationCard({ lang = "es" }: { lang?: string }) {
               </div>
             </div>
             <div className="w-12 md:w-20 h-full grow">
-              <CardTimeline />
+              <CardTimeline lang={lang} />
             </div>
           </div>
 
@@ -153,10 +161,10 @@ export default function PresentationCard({ lang = "es" }: { lang?: string }) {
 
           <div className="relative flex justify-between w-full items-end z-10">
             <div>
-              <h1 className="font-semibold md:font-bold text-xs md:text-base text-white">
+              <p className="font-semibold md:font-bold text-xs md:text-base text-white">
                 {t("hero.contact")}
-              </h1>
-              <ContactMail />
+              </p>
+              <ContactMail lang={lang} />
             </div>
             <div className="flex">
               <a
@@ -167,11 +175,12 @@ export default function PresentationCard({ lang = "es" }: { lang?: string }) {
                 <img
                   className="w-5 h-5 md:w-10 md:h-10 mr-4"
                   src={linkedin.src}
-                  alt="linkedin"
+                  alt="LinkedIn"
                 />
               </a>
               <a
                 href="https://github.com/ElReyUnicornio"
+                aria-label="GitHub"
                 target="_blank"
                 className="hover:scale-125 transition-transform duration-100"
               >

@@ -60,6 +60,11 @@ export const setIndex = (section: string, index: number) => {
   }
 };
 
+// Compara palabras completas, sin distinguir mayúsculas ("java" no es "javascript")
+const hasToken = (list: string, value: string) =>
+  list.toLowerCase().split(/\s+/).includes(value.toLowerCase());
+
+// Devuelve false, sin cambiar nada, si ningún elemento cumple el filtro
 export const filter = (section: string, options: filterOptions) => {
   const items = section === "projects" ? projects : jobs;
 
@@ -68,14 +73,15 @@ export const filter = (section: string, options: filterOptions) => {
     if (
       options.technologies &&
       options.technologies.length > 0 &&
-      !options.technologies.some((tech) => item.technologies.includes(tech))
+      !options.technologies.some((tech) => hasToken(item.technologies, tech))
     )
       return false;
-    if (options.languages && !item.languages.includes(options.languages))
+    if (options.languages && !hasToken(item.languages, options.languages))
       return false;
     return true;
   });
-  console.log(options);
+
+  if (result.length === 0) return false;
 
   if (section === "projects") {
     projectsIndex.set(0);
@@ -85,4 +91,6 @@ export const filter = (section: string, options: filterOptions) => {
     jobsIndex.set(0);
     filteredJobs.set(result as Job[]);
   }
+
+  return true;
 };

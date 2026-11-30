@@ -8,8 +8,8 @@ const lang = Astro.currentLocale || 'es';
     AlejandroSoto<span class="text-gradient-vex-green">.</span>site
   </a>
   <div class="flex gap-4">
-    <a href="/" class={`text-white font-bold ${lang === 'es' ? 'underline decoration-gradient-vex-green' : 'opacity-50'}`}>ES</a>
-    <a href="/en" class={`text-white font-bold ${lang === 'en' ? 'underline decoration-gradient-vex-green' : 'opacity-50'}`}>EN</a>
+    <a href="/" lang="es" hreflang="es" aria-current={lang === 'es' ? 'page' : undefined} class={`text-white font-bold ${lang === 'es' ? 'underline decoration-gradient-vex-green' : 'opacity-50'}`}>ES</a>
+    <a href="/en" lang="en" hreflang="en" aria-current={lang === 'en' ? 'page' : undefined} class={`text-white font-bold ${lang === 'en' ? 'underline decoration-gradient-vex-green' : 'opacity-50'}`}>EN</a>
   </div>
   <div
     class="absolute bottom-0 w-full left-1/2 -translate-x-1/2 h-1 bg-gradient-to-r from-gradient-vex-green to-gradient-vex-purple"

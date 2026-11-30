@@ -1,6 +1,6 @@
-import { useStore } from "@nanostores/react";
+import { useStore } from "@nanostores/preact";
 import { filteredProjects, projectsIndex } from "../../store";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "preact/compat";
 import AutoIcon from "./autoIcon";
 
 export default function CategoryIcon() {

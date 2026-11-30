@@ -10,11 +10,11 @@ import bg from "../../assets/section-bottom.svg";
     <p id="m-project-description" class="text-white font-medium text-lg"></p>
   </div>
   <div class="absolute top-0 left-0 w-full h-full z-0">
-    <img src={bg.src} aria-hidden="true" class="object-cover w-full h-full" />
+    <img src={bg.src} alt="" class="object-cover w-full h-full" />
   </div>
   <div class="flex flex-col justify-center relative z-10">
     <div class="flex grow items-end w-full pb-2">
-      <CarouselController forSection="projects" client:visible />
+      <CarouselController forSection="projects" lang={Astro.currentLocale} client:visible />
     </div>
   </div>
 </div>
@@ -23,12 +23,13 @@ import bg from "../../assets/section-bottom.svg";
   import { filteredProjects, projectsIndex } from "../../store";
 
   const description = document.getElementById("m-project-description");
+  const lang = document.documentElement.lang === "en" ? "en" : "es";
 
   function updateData(project: any) {
     if (!description) return;
     refreshAnimation(description);
 
-    description.textContent = project.description;
+    description.textContent = project.description[lang];
   }
 
   function refreshAnimation(element: HTMLElement) {

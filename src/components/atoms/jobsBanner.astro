@@ -18,9 +18,9 @@ const t_ui = useTranslations(lang as any);
   class="md:h-36 h-20 w-full py-5 relative flex justify-between items-center px-[7%] md:px-20 z-10"
 >
   <!-- Marquee ---------------------------------------------------------------------- -->
-  <div class="w-full h-full overflow-hidden absolute top-0 left-0 z-0">
+  <div aria-hidden="true" class="w-full h-full overflow-hidden absolute top-0 left-0 z-0">
     <div
-      class="min-w-full pointer-events-none h-full flex gap-20 items-center absolute animate-marquee top-0 left-0 md:text-9xl text-6xl text-white/20 font-extrabold whitespace-nowrap z-0"
+      class="min-w-full pointer-events-none h-full flex gap-20 items-center absolute motion-safe:animate-marquee top-0 left-0 md:text-9xl text-6xl text-white/20 font-extrabold whitespace-nowrap z-0"
     >
       <span>{title.toUpperCase()}</span>
       <span>{title.toUpperCase()}</span>
@@ -29,7 +29,7 @@ const t_ui = useTranslations(lang as any);
       <span>{title.toUpperCase()}</span>
     </div>
     <div
-      class="min-w-full pointer-events-none h-full ml-20 flex gap-20 items-center absolute animate-marquee2 top-0 left-0 md:text-9xl text-6xl text-white/20 font-extrabold whitespace-nowrap z-0"
+      class="min-w-full pointer-events-none h-full ml-20 flex gap-20 items-center absolute motion-safe:animate-marquee2 motion-reduce:hidden top-0 left-0 md:text-9xl text-6xl text-white/20 font-extrabold whitespace-nowrap z-0"
     >
       <span>{title.toUpperCase()}</span>
       <span>{title.toUpperCase()}</span>
@@ -47,6 +47,8 @@ const t_ui = useTranslations(lang as any);
   <a
     id="j-baner-link"
     href="#"
+    aria-label={t_ui("ui.visit")}
+    data-label={t_ui("ui.visit")}
     target="_blank"
     class="md:h-20 h-14 flex justify-between items-center bg-bg md:border-8 border-4 border-border rounded-full relative z-10 group"
   >
@@ -71,6 +73,7 @@ const t_ui = useTranslations(lang as any);
     if (!banner || !bannerLink) return;
     banner.style.background = `linear-gradient(90deg, ${project.startColor}, ${project.endColor})`;
     (bannerLink as HTMLAnchorElement).href = project.demo;
+    bannerLink.setAttribute("aria-label", `${bannerLink.dataset.label} ${project.name}`);
   }
 
   filteredJobs.subscribe((Jobs: any) => {
