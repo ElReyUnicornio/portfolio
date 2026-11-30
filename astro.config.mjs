@@ -8,7 +8,7 @@ import tailwind from '@astrojs/tailwind';
 // https://astro.build/config
 export default defineConfig({
   // Dominio usado en la URL canónica y en las etiquetas para compartir
-  site: "https://alejandrosoto.site",
+  site: "https://www.alejandrosoto.site",
   build: {
     // Un solo CSS pequeño: en línea evita una petición que bloquea el render
     inlineStylesheets: "always",
