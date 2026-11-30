@@ -5,6 +5,7 @@ import smartSchool from "./assets/smartSchool.webp";
 import webones from "./assets/webones.webp";
 import hardcorez from "./assets/hardcorez.webp";
 import mitologias from "./assets/mitologias.webp";
+import unicornialUI from "./assets/unicornial-ui.webp";
 
 export interface Project {
   name: string;
@@ -22,6 +23,20 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    name: "Unicornial UI",
+    description: {
+      es: "Librería de componentes para React, ligera y de código abierto, con formularios, alertas, overlays y navegación. Permite abrir un modal o un toast con una sola función.",
+      en: "A lightweight, open-source React component library with forms, alerts, overlays and navigation. Open a modal or a toast with a single function call."
+    },
+    category: "web",
+    technologies: "react tailwind vite",
+    languages: "typescript",
+    demo: "https://ui.unicornial.dev/",
+    image: unicornialUI,
+    startColor: "#5210BA",
+    endColor: "#2B74D2",
+  },
   {
     name: "Mitologías RPG",
     description: {

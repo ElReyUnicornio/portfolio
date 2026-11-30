@@ -12,4 +12,4 @@ export const technologies: string[] = [
   "fabric",
   "java"
 ];
-export const languages: string[] = ["javascript", "php", "java"];
+export const languages: string[] = ["javascript", "typescript", "php", "java"];
